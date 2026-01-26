@@ -1,19 +1,38 @@
 describe("Create Account Form", () => {
-  it("shows email and password fields", () => {
+  it("shows a visible form with required, labeled inputs and submit button", () => {
     cy.visit("http://localhost:8000");
 
-    cy.get('input[name="email"]').should("be.visible").and("have.attr", "required");
-    cy.get('input[name="password"]').should("be.visible").and("have.attr", "required");
-  });
+    // Email field
+    cy.get('label')
+      .contains("Email")
+      .find('input[name="email"]')
+      .should("be.visible")
+      .and("have.attr", "required");
 
-  it("shows success or error message on submit", () => {
-    cy.visit("http://localhost:8000");
+    // Password field
+    cy.get('label')
+      .contains("Password")
+      .find('input[name="password"]')
+      .should("be.visible")
+      .and("have.attr", "required");
 
-    cy.get('input[name="email"]').type("test@example.com");
-    cy.get('input[name="password"]').type("password123");
+    // Submit button
+    cy.get('button[type="submit"]')
+      .should("be.visible")
+      .and("contain.text", "Create Account");
 
-    cy.get("form").submit();
+      it("shows an error message when submitting a duplicate email", () => {
+  cy.visit("http://localhost:8000");
 
-    cy.contains(/Success|Error/).should("be.visible");
+  cy.get('input[name="email"]').type("duplicate@test.com");
+  cy.get('input[name="password"]').type("password123");
+
+  cy.get("form").submit();
+
+  cy.contains("already exists")
+    .should("be.visible")
+    .and("have.css", "color", "rgb(255, 0, 0)");
+});
+
   });
 });
